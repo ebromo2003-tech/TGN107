@@ -1169,13 +1169,14 @@ initializeViewportStability();save();render();updateScroll();
   let controller=null,operation=0,currentURL=null,expiry=null;
   const icon=kind=>'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+(kind==='lock'?'<rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/>':kind==='eye'?'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>':kind==='hide'?'<path d="m3 3 18 18M10 5.2a13 13 0 0 1 2-.2c6 0 10 7 10 7a19 19 0 0 1-3.2 3.8M6.4 6.4A23 23 0 0 0 2 12s4 7 10 7a13 13 0 0 0 5.6-1.4M10 10a3 3 0 0 0 4 4"/>':'<path d="M20 12H4m6-6-6 6 6 6"/>')+'</svg>';
   const resultIcon=success=>'<svg class="px-result-icon '+(success?'px-result-correct':'px-result-incorrect')+'" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="14.3" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="16" cy="16" r="11.6" fill="currentColor"/><path d="'+(success?'m9.5 16 4.3 4.2 8.8-9.3':'m11.5 11.5 9 9m0-9-9 9')+'" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const loadingCycle=()=>'<svg class="ba-spinner" viewBox="0 0 32 32" aria-hidden="true" focusable="false" fill="none">'+Array.from({length:12},(_,i)=>'<g transform="rotate('+(i*30)+' 16 16)"><path class="ba-spinner-tick" d="M16 3.5v5" style="--ba-tick:'+i+';--ba-opacity:'+(.2+i*.065).toFixed(3)+'"/></g>').join('')+'</svg>';
   const primary=(label,action,type='button')=>'<button type="'+type+'" class="button ds-action ds-primary" data-booklet="'+action+'"><span class="jt-button-label">'+label+'</span><span class="jt-button-fill" aria-hidden="true"></span><span class="jt-button-arrow" aria-hidden="true">'+icon('arrow')+'</span></button>';
   function revoke(){clearTimeout(expiry);if(currentURL)URL.revokeObjectURL(currentURL);currentURL=null;}
   function cancel(){operation++;controller?.abort();controller=null;revoke();}
   function active(id){return id===operation&&dialog.open&&dialog.dataset.tone==='booklet';}
   function message(tone,text){
     const box=dialog.querySelector('.ba-feedback');if(!box)return;
-    box.dataset.state=tone;box.innerHTML=(tone==='error'?resultIcon(false):tone==='success'?resultIcon(true):'<span class="ba-spinner" aria-hidden="true"></span>')+'<span>'+text+'</span>';
+    box.dataset.state=tone;box.innerHTML=(tone==='error'?resultIcon(false):tone==='success'?resultIcon(true):loadingCycle())+'<span>'+text+'</span>';
   }
   function label(text){const node=dialog.querySelector('[data-booklet=verify] .jt-button-label');if(node)node.textContent=text;}
   function open(){
@@ -1184,7 +1185,9 @@ initializeViewportStability();save();render();updateScroll();
       '<div class="ba-panel" data-state="entry"><div class="ba-preview"><img src="'+config.cover+'" width="64" height="91" alt="غلاف مذكرة تقن 107 الرقمية"><div><strong>مذكرة مراجعة الامتحان النهائي</strong><span>إعداد: إبراهيم علي · 12 صفحة</span></div><span class="ba-lock" aria-hidden="true">'+icon('lock')+'</span></div>'+
       '<form class="ba-form" novalidate><label for="booklet-code">رمز الوصول</label><div class="ba-input-wrap"><input id="booklet-code" name="booklet-code" type="password" dir="ltr" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="128" aria-describedby="booklet-code-help booklet-code-feedback" required><button type="button" class="ba-reveal" data-booklet="reveal" aria-label="إظهار الرمز" aria-pressed="false">'+icon('eye')+'</button></div><p id="booklet-code-help" class="ba-hint">اكتب الرمز كما وصلك، مع مراعاة الأحرف والرموز.</p><div id="booklet-code-feedback" class="ba-feedback" data-state="idle" role="status" aria-live="polite" aria-atomic="true"><span>لن يُحفظ الرمز على هذا الجهاز.</span></div><div class="ba-actions">'+primary('تحقّق من الرمز','verify','submit')+'<button type="button" class="button secondary" data-act="close-dialog">إلغاء</button></div></form></div>');
     dialog.dataset.tone='booklet';
-    requestAnimationFrame(()=>{if(dialog.open&&dialog.dataset.tone==='booklet'){const mark=dialog.querySelector('.px-dialog-icon');if(mark)mark.innerHTML=icon('lock');const caption=dialog.querySelector('.nb-dialog-label');if(caption)caption.textContent='نسخة تقن الرقمية';const node=dialog.querySelector('#booklet-code');node?.focus({preventScroll:true});}});
+    const heading=dialog.querySelector('.nb-dialog-heading');let mark=heading.querySelector('.px-dialog-icon');if(!mark){mark=document.createElement('div');mark.className='px-dialog-icon';mark.setAttribute('aria-hidden','true');heading.prepend(mark);}mark.innerHTML=icon('lock');
+    const caption=dialog.querySelector('.nb-dialog-label');if(caption)caption.textContent='نسخة تقن الرقمية';
+    requestAnimationFrame(()=>{if(dialog.open&&dialog.dataset.tone==='booklet')dialog.querySelector('#booklet-code')?.focus({preventScroll:true});});
   }
   async function verify(event){
     event.preventDefault();const panel=dialog.querySelector('.ba-panel'),input=dialog.querySelector('#booklet-code');
@@ -1193,7 +1196,7 @@ initializeViewportStability();save();render();updateScroll();
     if(!code){input.setAttribute('aria-invalid','true');message('error','أدخل رمز الوصول أولًا، ثم حاول مجددًا.');input.focus({preventScroll:true});return;}
     if(!globalThis.crypto?.subtle){message('error','تعذّر التحقّق في هذا المتصفح. افتح الموقع عبر اتصال HTTPS أو استخدم متصفحًا حديثًا.');return;}
     const id=++operation;controller?.abort();controller=new AbortController();const request=controller;
-    panel.dataset.state='busy';panel.setAttribute('aria-busy','true');input.readOnly=true;input.removeAttribute('aria-invalid');submit.disabled=true;label('جارٍ تجهيز المذكرة…');message('busy','نتحقّق من الرمز ونجهّز نسختك…');
+    panel.dataset.state='busy';input.readOnly=true;input.removeAttribute('aria-invalid');submit.disabled=true;submit.setAttribute('aria-busy','true');label('يرجى الانتظار');message('busy','جارٍ التحقّق من الرمز…');
     let stage='network';
     try{
       const response=await fetch(new URL(config.url,document.baseURI),{signal:request.signal,credentials:'omit',cache:'default'});if(!response.ok)throw Error('network');
@@ -1213,7 +1216,7 @@ initializeViewportStability();save();render();updateScroll();
       requestAnimationFrame(()=>panel.querySelector('[data-booklet=open]')?.focus({preventScroll:true}));
     }catch(error){
       if(!active(id)||error.name==='AbortError')return;
-      panel.dataset.state='entry';panel.removeAttribute('aria-busy');input.readOnly=false;submit.disabled=false;label('تحقّق من الرمز');
+      panel.dataset.state='entry';panel.removeAttribute('aria-busy');input.readOnly=false;submit.disabled=false;submit.removeAttribute('aria-busy');label('تحقّق من الرمز');
       if(stage==='code'&&error.name==='OperationError'){input.setAttribute('aria-invalid','true');message('error','الرمز غير صحيح. تحقّق من الأحرف والرموز وحاول مجددًا.');input.focus({preventScroll:true});input.select();}
       else message('error','تعذّر تحميل المذكرة الآن. تحقّق من اتصالك وحاول مرة أخرى.');
     }finally{code='';if(controller===request)controller=null;}

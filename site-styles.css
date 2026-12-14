@@ -1188,7 +1188,7 @@ html body #site.active-assessment #navigation .ed-brand { font-size: 21px; }
 }
 
 /* BOOKLET-ACCESS-START */
-html body #dialog[data-tone=booklet]{width:min(560px,calc(100% - 32px));max-height:calc(100dvh - 32px);padding:28px;border-radius:20px}
+html body #dialog[data-tone=booklet]{width:min(560px,calc(100% - 32px));max-height:calc(100dvh - 32px);padding:28px;border-radius:20px;font-weight:500}
 html body #dialog[data-tone=booklet] .nb-dialog-heading{padding-bottom:18px;border-bottom:0}
 html body #dialog[data-tone=booklet] .nb-dialog-heading h2{font-size:27px;margin:10px 0 8px}
 html body #dialog[data-tone=booklet] #dialog-description{margin:0;color:#526d7b;font-size:15px;line-height:1.8}
@@ -1199,32 +1199,36 @@ html body #dialog[data-tone=booklet] #dialog-description{margin:0;color:#526d7b;
 .ba-lock{flex:0 0 28px}.ba-lock svg{width:24px;height:24px;fill:none;stroke:currentColor;color:#6b857e}
 .ba-form{margin-top:22px}
 html body #dialog .ba-form>label{display:block;margin:0 0 9px;font-size:15px;font-weight:600;color:#244d62}
-.ba-input-wrap{position:relative}
-html body #dialog .ba-input-wrap input{display:block;width:100%;min-height:52px;padding:10px 58px 10px 14px;border:1px solid #b9ccd5;border-radius:12px;background:#fff;color:#18394e;font-family:Consolas,'Cascadia Code',monospace;font-size:16px;font-weight:500;line-height:1.5;letter-spacing:.3px;box-shadow:0 1px 2px #193b4905;transition:border-color 160ms,box-shadow 160ms}
-html body #dialog .ba-input-wrap input:focus{outline:2px solid #2c7897;outline-offset:2px;border-color:#5b8ca4;box-shadow:0 0 0 4px #eaf3f7}
-html body #dialog .ba-input-wrap input[aria-invalid=true]{border-color:#bb5365;background:#fffbfc}
-html body #dialog .ba-input-wrap input[aria-invalid=true]:focus{outline-color:#b44e62;box-shadow:0 0 0 4px #fff0f3}
-html body #dialog .ba-reveal{position:absolute;inset:4px 4px 4px auto;display:grid;place-items:center;width:44px;height:44px;min-height:44px;padding:10px;border:0;border-radius:9px;background:#f2f6f6;color:#466775;cursor:pointer}
+.ba-input-wrap{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;gap:4px;direction:ltr;min-height:52px;padding:3px;border:1px solid #b9ccd5;border-radius:12px;background:#fff;box-shadow:0 1px 2px #193b4905;transition:border-color 160ms,box-shadow 160ms}
+.ba-input-wrap:focus-within{outline:2px solid #2c7897;outline-offset:2px;border-color:#5b8ca4;box-shadow:0 0 0 4px #eaf3f7}
+.ba-input-wrap:has(input[aria-invalid=true]){border-color:#bb5365;background:#fffbfc}
+.ba-input-wrap:has(input[aria-invalid=true]):focus-within{outline-color:#b44e62;box-shadow:0 0 0 4px #fff0f3}
+html body #dialog .ba-input-wrap #booklet-code,html body #dialog .ba-input-wrap #booklet-code:is(:focus,:focus-visible,[aria-invalid=true]){position:static;display:block;width:100%;min-width:0;height:44px;min-height:44px;max-width:100%;margin:0;padding:9px 10px;border:0;border-radius:8px;outline:0;outline-offset:0;box-shadow:none;background:transparent;color:#18394e;font-family:Consolas,'Cascadia Code',monospace;font-size:16px;font-weight:500;line-height:1.5;letter-spacing:.3px}
+html body #dialog .ba-reveal{position:static;inset:auto;display:grid;place-items:center;align-self:center;justify-self:center;width:44px;height:44px;min-width:44px;min-height:44px;margin:0;padding:10px;border:0;border-radius:8px;background:transparent;color:#466775;box-shadow:none;cursor:pointer}
+html body #dialog .ba-reveal:focus-visible{outline:2px solid #2c7897;outline-offset:-2px}
 .ba-reveal svg{width:22px;height:22px;fill:none;stroke:currentColor}
 html body #dialog .ba-hint{margin:10px 0 0;color:#5a7180;font-size:13px;line-height:1.8}
 html body #dialog .ba-feedback{display:flex;align-items:flex-start;gap:10px;min-height:66px;margin:14px 0 20px;padding:11px 12px;border:1px solid transparent;border-radius:11px;font-size:13px;line-height:1.8;color:#5a7180}
 html body #dialog .ba-feedback[data-state=idle]{padding-inline:0}
 html body #dialog .ba-feedback[data-state=error]{border-color:#e4b2be;background:#fff4f6;color:#96394d}
 html body #dialog .ba-feedback[data-state=busy]{border-color:#d6e3e8;background:#f0f6f9;color:#365e76}
+html body #dialog .ba-feedback[data-state=busy]{align-items:center;gap:12px}
 .ba-feedback>.px-result-icon{flex:0 0 25px;width:25px;height:25px}
 html body #dialog .ba-actions{display:flex;align-items:stretch;gap:12px;margin:0}
 html body #dialog .ba-actions>.button{flex:1 1 0;min-width:0;margin:0;font-size:14px;min-height:48px}
 html body #dialog .ba-actions>.secondary{flex:.65 1 0}
+html body #dialog .ba-actions>.ds-action[aria-busy=true]::after{content:none;display:none}
 html body #dialog .ba-success{display:flex;align-items:flex-start;gap:14px;margin:22px 0;padding:18px;border:1px solid #afd0b8;border-radius:14px;background:#eff8f1;color:#286342}
 .ba-success>.px-result-icon{flex:0 0 38px;width:38px;height:38px}
 html body #dialog .ba-success h3{font-size:19px;font-weight:700;line-height:1.7;margin:0 0 6px;color:#286342}
 html body #dialog .ba-success p{margin:0;font-size:14px;line-height:1.9;color:#365e4b}
 html body #dialog .ba-open-hint{margin:14px 0 0;font-size:12px;line-height:1.8;color:#5a7180;text-align:center}
-.ba-spinner{display:block;flex:0 0 20px;width:20px;height:20px;margin-top:2px;border:2px solid #c4d7df;border-top-color:#497d96;border-radius:50%;animation:ba-turn 1s linear infinite}
+.ba-spinner{display:block;flex:0 0 28px;width:28px;height:28px;margin:0;border:0;color:#497d96;overflow:visible}
+.ba-spinner-tick{fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;opacity:var(--ba-opacity,.2);animation:ba-tick-fade 1.2s linear infinite;animation-delay:calc(var(--ba-tick)*.1s - 1.2s)}
 .ba-panel[data-state=busy] input{cursor:wait}
-@keyframes ba-turn{to{transform:rotate(360deg)}}
+@keyframes ba-tick-fade{from{opacity:1}to{opacity:.18}}
 @media(hover:hover){html body #dialog .ba-reveal:hover{background:#e8f1f1;color:#1e5262}}
 @media(max-width:600px){html body #dialog[data-tone=booklet]{padding:22px 20px;max-height:calc(100dvh - 24px)}html body #dialog[data-tone=booklet] .nb-dialog-heading h2{font-size:25px}.ba-preview{padding:12px;gap:10px}.ba-preview strong{font-size:14px}.ba-preview>img{width:44px;flex-basis:44px;height:64px}.ba-lock{display:none}.ba-form{margin-top:20px}html body #dialog .ba-feedback{min-height:82px}html body #dialog .ba-actions{flex-direction:column}html body #dialog .ba-actions>.button{flex:0 0 auto;width:100%}html body #dialog .ba-success{padding:16px;gap:10px}html body #dialog .ba-success h3{font-size:18px}}
-@media(prefers-reduced-motion:reduce){.ba-spinner{animation:none}html body #dialog .ba-input-wrap input{transition:none}}
+@media(prefers-reduced-motion:reduce){.ba-spinner-tick{animation:none}.ba-input-wrap{transition:none}}
 
 /* BOOKLET-ACCESS-END */
