@@ -1236,3 +1236,94 @@ initializeViewportStability();save();render();updateScroll();
 })();
 
 // BOOKLET-ACCESS-END
+
+// COMMUNITY-INVITE-START
+/* A quiet, optional invitation. Session cookies also cover other open tabs. */
+(()=>{
+  'use strict';
+  const key='tgn107_community_seen',fallback='tgn107.community.session.v1';
+  const url='https://chat.whatsapp.com/J7XzjPqa9M46z1OTnnagK7';
+  const duration=24000,delay=6500,quiet=1200,reduce=matchMedia('(prefers-reduced-motion: reduce)');
+  const cookieSeen=()=>{try{return document.cookie.split(';').some(part=>part.trim()===key+'=1');}catch{return false;}};
+  const seen=()=>{if(cookieSeen())return true;try{return sessionStorage.getItem(fallback)==='1';}catch{return false;}};
+  if(seen())return;
+  const events=new AbortController();
+  let root=null,readyAt=0,lastActivity=0,checkTimer=0,expiryTimer=0,ringTimer=0,announcementTimer=0,pending=false,finished=false,returnFocus=null,originY=0;
+  function stop(){clearTimeout(checkTimer);clearTimeout(expiryTimer);clearInterval(ringTimer);clearTimeout(announcementTimer);observer.disconnect();readyObserver.disconnect();events.abort();}
+  function dismiss(reason,immediate=false){
+    if(finished)return;finished=true;stop();if(!root)return;
+    root.dataset.dismissed=reason;
+    const focused=root.contains(document.activeElement);root.inert=true;root.dataset.leaving='true';
+    if(focused){const target=returnFocus?.isConnected&&returnFocus!==document.body?returnFocus:document.querySelector('#navigation .ed-brand');target?.focus({preventScroll:true});}
+    const node=root;root=null;
+    if(immediate||reduce.matches)node.remove();else setTimeout(()=>node.remove(),180);
+  }
+  function routeSafe(){
+    const route=(location.hash.startsWith('#/')?location.hash.slice(1):'/').split('?')[0].replace(/\/+$/,'')||'/';
+    return ['/','/learn','/basics','/results'].includes(route);
+  }
+  function blocked(){
+    const active=document.activeElement;
+    return document.hidden||innerHeight<500||!routeSafe()||
+      !!document.querySelector('dialog[open],#menu-toggle[aria-expanded=true],#toast:not([hidden])')||
+      !!active?.matches('input,textarea,select,[contenteditable=true]')||
+      !!document.querySelector('#site.active-assessment');
+  }
+  function claim(){
+    if(seen())return false;let saved=false;
+    try{const path=new URL('.',document.baseURI).pathname;document.cookie=key+'=1; Path='+path+'; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'');saved=cookieSeen();}catch{}
+    try{sessionStorage.setItem(fallback,'1');saved=sessionStorage.getItem(fallback)==='1'||saved;}catch{}
+    return saved;
+  }
+  function show(){
+    if(finished||blocked())return;
+    if(!claim()){dismiss('already-seen');return;}
+    returnFocus=document.activeElement;originY=scrollY;
+    root=document.createElement('aside');root.id='tgn-community-invite';root.dir='rtl';root.className='ci-invite';root.setAttribute('aria-labelledby','ci-title');root.dataset.duration=String(duration);
+    root.innerHTML='<span class="ci-brand" aria-hidden="true"></span><div class="ci-copy"><h2 id="ci-title">مجتمع تقن على واتساب</h2><p>نراجع ونتعلّم معًا.</p><a class="ci-join" href="'+url+'" target="_blank" rel="noopener noreferrer"><span>انضم للمجتمع</span><span class="ci-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></span><span class="ci-sr">، يفتح في تبويب جديد</span></a></div><button class="ci-close" type="button" aria-label="إغلاق دعوة المجتمع" title="إغلاق؛ تختفي الدعوة تلقائيًا خلال 24 ثانية"><svg class="ci-timer" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><circle class="ci-ring-track" cx="20" cy="20" r="15"/><circle class="ci-ring" cx="20" cy="20" r="15" pathLength="100" stroke-dasharray="100" stroke-dashoffset="0"/><path class="ci-cross" d="m16 16 8 8m-8 0 8-8"/></svg></button><span class="ci-sr ci-announcement" role="status" aria-live="polite" aria-atomic="true"></span>';
+    let source;try{source=JSON.parse(document.getElementById('brand-assets')?.textContent||'{}').whatsapp;}catch{}
+    if(source){const logo=new Image(28,28);logo.src=source;logo.alt='';logo.draggable=false;root.querySelector('.ci-brand').append(logo);}
+    else root.querySelector('.ci-brand').innerHTML='<svg viewBox="0 0 24 24" focusable="false"><path fill="#25d366" d="M12 1a11 11 0 0 0-9.5 16.5L1 23l5.7-1.5A11 11 0 1 0 12 1Z"/><path fill="#fff" d="M8.2 6.5c-.3-.7-.6-.7-.9-.7-.6 0-1.5.8-1.5 2.1 0 2.9 4.4 7.7 7.9 8.5 1.5.3 3-.4 3.4-1.3.2-.5.2-1 .1-1.1-.2-.2-2.3-1.2-2.6-1.2-.3 0-.6.6-1 1-.2.3-.5.3-.8.2a8.9 8.9 0 0 1-4.3-3.7c-.2-.4 0-.5.3-.9.3-.4.6-.7.4-1.1Z"/></svg>';
+    document.body.append(root);
+    root.querySelector('.ci-close').addEventListener('click',()=>dismiss('closed'),{signal:events.signal});
+    root.querySelector('.ci-join').addEventListener('click',()=>dismiss('joined'),{signal:events.signal});
+    const ring=root.querySelector('.ci-ring'),deadline=Date.now()+duration;root.dataset.deadline=String(deadline);
+    if(!reduce.matches&&ring.animate)ring.animate([{strokeDashoffset:'0'},{strokeDashoffset:'100'}],{duration,easing:'linear',fill:'forwards'});
+    else ringTimer=setInterval(()=>ring.setAttribute('stroke-dashoffset',String(100*Math.min(1,Math.max(0,1-(deadline-Date.now())/duration)))),1000);
+    expiryTimer=setTimeout(()=>dismiss('expired'),duration);
+    announcementTimer=setTimeout(()=>{if(root)root.querySelector('.ci-announcement').textContent='يمكنك الانضمام إلى مجتمع تقن على واتساب.';},200);
+  }
+  function schedule(){
+    if(finished||root||!readyAt)return;clearTimeout(checkTimer);
+    if(seen()){dismiss('already-seen');return;}
+    if(Date.now()-readyAt>180000){dismiss('deferred');return;}
+    checkTimer=setTimeout(attempt,Math.max(350,readyAt+delay-Date.now(),lastActivity+quiet-Date.now()));
+  }
+  async function attempt(){
+    if(finished||root||pending)return;
+    if(blocked()||Date.now()-lastActivity<quiet){schedule();return;}
+    pending=true;
+    try{if(navigator.locks?.request)await navigator.locks.request('tgn107-community-invite',show);else show();}
+    catch{if(!finished&&!root)show();}
+    finally{pending=false;if(!root&&!finished)schedule();}
+  }
+  function reconcile(){if(finished)return;if(root){if(blocked())dismiss('focus-priority',true);}else schedule();}
+  const observer=new MutationObserver(records=>{if(records.some(record=>!root?.contains(record.target)))reconcile();});
+  observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['open','hidden','aria-expanded']});
+  const readyObserver=new MutationObserver(ready);
+  function ready(){if(readyAt||!document.documentElement.classList.contains('tgn-ready'))return;readyAt=Date.now();readyObserver.disconnect();schedule();}
+  readyObserver.observe(document.documentElement,{attributes:true,attributeFilter:['class']});ready();
+  for(const type of ['pointerdown','keydown','wheel','touchstart'])document.addEventListener(type,event=>{
+    if(root?.contains(event.target)){if(type==='keydown'&&event.key==='Escape'){event.preventDefault();dismiss('escape');}return;}
+    lastActivity=Date.now();
+    if(root&&type==='keydown'&&event.key==='Escape')dismiss('escape');else if(!root)schedule();
+  },{passive:type!=='keydown',signal:events.signal,capture:true});
+  document.addEventListener('focusin',reconcile,{signal:events.signal});
+  document.addEventListener('visibilitychange',()=>{if(root&&document.hidden)dismiss('left-page',true);else reconcile();},{signal:events.signal});
+  addEventListener('hashchange',()=>{if(root)dismiss('navigation',true);else schedule();},{signal:events.signal});
+  addEventListener('scroll',()=>{lastActivity=Date.now();if(root&&Math.abs(scrollY-originY)>72)dismiss('reading');else if(!root)schedule();},{passive:true,signal:events.signal});
+  addEventListener('resize',reconcile,{passive:true,signal:events.signal});
+  addEventListener('pagehide',()=>dismiss('left-page',true),{once:true,signal:events.signal});
+})();
+
+// COMMUNITY-INVITE-END
