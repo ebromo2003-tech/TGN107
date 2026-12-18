@@ -1275,52 +1275,47 @@ html body #booklet-reader .br-page-error p{font-size:14px;margin:0}
 /* BOOKLET-ACCESS-END */
 
 /* COMMUNITY-INVITE-START */
-/* Optional community invitation; no backdrop, focus capture, or layout changes. */
+/* A compact invitation rail; no backdrop, focus capture, or layout changes. */
 html body #tgn-community-invite {
   position: fixed; z-index: 82; inset: auto auto max(22px,env(safe-area-inset-bottom)) max(22px,env(safe-area-inset-left));
-  display: grid; grid-template-columns: 42px minmax(0,1fr) 44px; align-items: start; column-gap: 12px;
-  box-sizing: border-box; inline-size: 358px; max-inline-size: calc(100vw - 32px); padding: 16px 14px 14px 16px;
+  display: grid; grid-template-columns: minmax(0,1fr) 44px; align-items: center; gap: 12px;
+  box-sizing: border-box; inline-size: 316px; max-inline-size: calc(100vw - 32px); padding: 11px 13px 11px 10px;
   border: 1px solid #c9d9cd; border-radius: 22px; background: #fffdf7; color: var(--ds-ink,#193b52);
   font-family: "IBM Plex Sans Arabic",Tahoma,Arial,sans-serif; text-align: start; line-height: 1.6;
-  box-shadow: 0 6px 24px #193b4b16,0 1px 3px #193b4b0a;
+  box-shadow: 0 5px 22px #193b4b16,0 1px 3px #193b4b0a;
   animation: ci-enter 200ms var(--ease-emphasized,cubic-bezier(.22,1,.36,1)) both;
   transition: opacity 160ms ease,transform 160ms ease;
 }
 html body #tgn-community-invite[data-leaving=true] { opacity: 0; transform: translateY(6px); pointer-events: none; animation: none; }
-html body #tgn-community-invite .ci-brand { display: grid; place-items: center; inline-size: 42px; block-size: 42px; background: #edf5ec; border: 1px solid #dae8d9; border-radius: 15px; }
+html body #tgn-community-invite .ci-join { display: flex; align-items: center; gap: 11px; min-block-size: 48px; min-inline-size: 0; margin: -3px; padding: 3px; box-sizing: border-box; border: 1px solid transparent; border-radius: 15px; background: transparent; color: #285b48; font: 600 14px/1.6 "IBM Plex Sans Arabic",Tahoma,Arial,sans-serif; text-decoration: none; touch-action: manipulation; transition: background 160ms,border-color 160ms; }
+html body #tgn-community-invite .ci-brand { display: grid; place-items: center; flex: 0 0 40px; inline-size: 40px; block-size: 40px; background: #edf5ec; border: 1px solid #dae8d9; border-radius: 14px; }
 html body #tgn-community-invite .ci-brand :is(img,svg) { display: block; inline-size: 28px; block-size: 28px; object-fit: contain; }
-html body #tgn-community-invite .ci-copy { min-inline-size: 0; }
-html body #tgn-community-invite #ci-title { padding: 0; margin: 0; font: 700 16px/1.6 "IBM Plex Sans Arabic",Tahoma,Arial,sans-serif; letter-spacing: 0; color: #193b52; }
-html body #tgn-community-invite .ci-copy p { margin: 3px 0 10px; padding: 0; color: #526775; font: 400 13px/1.7 "IBM Plex Sans Arabic",Tahoma,Arial,sans-serif; }
-html body #tgn-community-invite .ci-join { position: relative; display: inline-flex; align-items: center; justify-content: space-between; gap: 12px; min-block-size: 44px; box-sizing: border-box; padding: 4px 13px 4px 4px; border: 1px solid #c6d9c8; border-radius: 999px; background: #eef5eb; color: #285b48; font: 600 14px/1.6 "IBM Plex Sans Arabic",Tahoma,Arial,sans-serif; text-decoration: none; white-space: nowrap; touch-action: manipulation; transition: background 160ms,border-color 160ms; }
-html body #tgn-community-invite .ci-arrow { display: grid; place-items: center; flex: 0 0 30px; inline-size: 30px; block-size: 30px; border-radius: 50%; background: #fffdf7; border: 1px solid #d8e5d6; }
-html body #tgn-community-invite .ci-arrow svg { inline-size: 17px; block-size: 17px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; transition: transform 160ms; }
-html body #tgn-community-invite .ci-close { display: grid; place-items: center; min-inline-size: 44px; inline-size: 44px; min-block-size: 44px; block-size: 44px; padding: 0; margin: -3px 0 0 -4px; border: 0; border-radius: 50%; background: transparent; color: #526775; cursor: pointer; touch-action: manipulation; transition: background 160ms,color 160ms; }
+html body #tgn-community-invite .ci-copy { display: flex; flex-direction: column; align-items: start; gap: 1px; min-inline-size: 0; }
+html body #tgn-community-invite #ci-title { color: #193b52; font: 700 16px/1.6 "IBM Plex Sans Arabic",Tahoma,Arial,sans-serif; }
+html body #tgn-community-invite .ci-link-label { display: inline-flex; align-items: center; gap: 8px; color: #285b48; font: 500 13px/1.7 "IBM Plex Sans Arabic",Tahoma,Arial,sans-serif; white-space: nowrap; }
+html body #tgn-community-invite .ci-arrow { display: grid; place-items: center; flex: 0 0 18px; inline-size: 18px; block-size: 18px; }
+html body #tgn-community-invite .ci-arrow svg { inline-size: 16px; block-size: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; transition: transform 160ms; }
+html body #tgn-community-invite .ci-close { display: grid; place-items: center; min-inline-size: 44px; inline-size: 44px; min-block-size: 44px; block-size: 44px; padding: 0; margin: 0; border: 0; border-radius: 50%; background: transparent; color: #526775; cursor: pointer; touch-action: manipulation; transition: background 160ms,color 160ms; }
 html body #tgn-community-invite .ci-timer { display: block; inline-size: 40px; block-size: 40px; overflow: visible; }
 html body #tgn-community-invite .ci-timer circle { fill: none; stroke-width: 2.1; }
 html body #tgn-community-invite .ci-ring-track { stroke: #deebe3; }
 html body #tgn-community-invite .ci-ring { stroke: #26967f; stroke-linecap: round; transform: rotate(-90deg); transform-origin: 20px 20px; }
 html body #tgn-community-invite .ci-cross { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
 html body #tgn-community-invite :is(.ci-close,.ci-join):focus-visible { outline: 3px solid var(--ds-focus,#096fbd); outline-offset: 3px; }
-html body #tgn-community-invite .ci-join:active { background: #ddebdc; border-color: #8fb49a; }
+html body #tgn-community-invite .ci-join:active { background: #e5efe2; border-color: #bfd5c2; }
 html body #tgn-community-invite .ci-close:active { background: #e5ede4; color: #254f47; }
 html body #tgn-community-invite .ci-sr { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media(hover:hover) and (pointer:fine) {
-  html body #tgn-community-invite .ci-join:hover { background: #e2eede; border-color: #93b59e; }
+  html body #tgn-community-invite .ci-join:hover { background: #eef5eb; border-color: #d7e5d5; }
   html body #tgn-community-invite .ci-join:hover .ci-arrow svg { transform: translate(1px,-1px); }
   html body #tgn-community-invite .ci-close:hover { background: #edf2e9; color: #274e44; }
 }
 @media(max-width:480px) {
-  html body #tgn-community-invite { inset: auto 12px max(12px,env(safe-area-inset-bottom)) 12px; inline-size: auto; max-inline-size: none; padding: 13px 12px; grid-template-columns: 38px minmax(0,1fr) 44px; column-gap: 10px; border-radius: 19px; }
-  html body #tgn-community-invite .ci-brand { inline-size: 38px; block-size: 38px; border-radius: 13px; }
-  html body #tgn-community-invite .ci-brand :is(img,svg) { inline-size: 26px; block-size: 26px; }
+  html body #tgn-community-invite { inset: auto auto max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left)); max-inline-size: calc(100vw - 24px); padding: 9px 12px 9px 8px; gap: 10px; border-radius: 20px; }
   html body #tgn-community-invite #ci-title { font-size: 15px; }
-  html body #tgn-community-invite .ci-copy p { margin-block: 2px 7px; }
-  html body #tgn-community-invite .ci-join { font-size: 13px; gap: 10px; }
 }
 @keyframes ci-enter { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: none; } }
 @media(prefers-reduced-motion:reduce) {
   html body #tgn-community-invite,html body #tgn-community-invite * { animation: none !important; transition: none !important; }
 }
-
 /* COMMUNITY-INVITE-END */
