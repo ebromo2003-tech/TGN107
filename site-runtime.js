@@ -1238,17 +1238,15 @@ initializeViewportStability();save();render();updateScroll();
 // BOOKLET-ACCESS-END
 
 // COMMUNITY-INVITE-START
-/* A quiet, optional invitation. Session cookies also cover other open tabs. */
+/* One quiet invitation per full page load; a refresh starts a new opportunity. */
 (()=>{
   'use strict';
-  const key='tgn107_community_seen',fallback='tgn107.community.session.v1';
+  const initialized=Symbol.for('tgn107.community.invite.initialized');
+  if(window[initialized])return;window[initialized]=true;
   const url='https://chat.whatsapp.com/J7XzjPqa9M46z1OTnnagK7';
-  const duration=24000,delay=6500,quiet=1200,reduce=matchMedia('(prefers-reduced-motion: reduce)');
-  const cookieSeen=()=>{try{return document.cookie.split(';').some(part=>part.trim()===key+'=1');}catch{return false;}};
-  const seen=()=>{if(cookieSeen())return true;try{return sessionStorage.getItem(fallback)==='1';}catch{return false;}};
-  if(seen())return;
+  const duration=24000,delay=300,quiet=1200,reduce=matchMedia('(prefers-reduced-motion: reduce)');
   const events=new AbortController();
-  let root=null,readyAt=0,lastActivity=0,checkTimer=0,expiryTimer=0,ringTimer=0,announcementTimer=0,pending=false,finished=false,returnFocus=null,originY=0;
+  let root=null,readyAt=0,lastActivity=0,checkTimer=0,expiryTimer=0,ringTimer=0,announcementTimer=0,finished=false,returnFocus=null,originY=0;
   function stop(){clearTimeout(checkTimer);clearTimeout(expiryTimer);clearInterval(ringTimer);clearTimeout(announcementTimer);observer.disconnect();readyObserver.disconnect();events.abort();}
   function dismiss(reason,immediate=false){
     if(finished)return;finished=true;stop();if(!root)return;
@@ -1269,15 +1267,8 @@ initializeViewportStability();save();render();updateScroll();
       !!active?.matches('input,textarea,select,[contenteditable=true]')||
       !!document.querySelector('#site.active-assessment');
   }
-  function claim(){
-    if(seen())return false;let saved=false;
-    try{const path=new URL('.',document.baseURI).pathname;document.cookie=key+'=1; Path='+path+'; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'');saved=cookieSeen();}catch{}
-    try{sessionStorage.setItem(fallback,'1');saved=sessionStorage.getItem(fallback)==='1'||saved;}catch{}
-    return saved;
-  }
   function show(){
-    if(finished||blocked())return;
-    if(!claim()){dismiss('already-seen');return;}
+    if(finished||root||blocked())return;
     returnFocus=document.activeElement;originY=scrollY;
     root=document.createElement('aside');root.id='tgn-community-invite';root.dir='rtl';root.className='ci-invite';root.setAttribute('aria-labelledby','ci-title');root.dataset.duration=String(duration);
     root.innerHTML='<a class="ci-join" href="'+url+'" target="_blank" rel="noopener noreferrer"><span class="ci-brand" aria-hidden="true"></span><span class="ci-copy"><span id="ci-title">مجتمع تقن</span><span class="ci-link-label">انضم عبر واتساب<span class="ci-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></span></span></span><span class="ci-sr">، يفتح في تبويب جديد</span></a><button class="ci-close" type="button" aria-label="إغلاق دعوة المجتمع" title="إغلاق؛ تختفي الدعوة تلقائيًا خلال 24 ثانية"><svg class="ci-timer" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><circle class="ci-ring-track" cx="20" cy="20" r="15"/><circle class="ci-ring" cx="20" cy="20" r="15" pathLength="100" stroke-dasharray="100" stroke-dashoffset="0"/><path class="ci-cross" d="m16 16 8 8m-8 0 8-8"/></svg></button><span class="ci-sr ci-announcement" role="status" aria-live="polite" aria-atomic="true"></span>';
@@ -1295,17 +1286,13 @@ initializeViewportStability();save();render();updateScroll();
   }
   function schedule(){
     if(finished||root||!readyAt)return;clearTimeout(checkTimer);
-    if(seen()){dismiss('already-seen');return;}
     if(Date.now()-readyAt>180000){dismiss('deferred');return;}
     checkTimer=setTimeout(attempt,Math.max(350,readyAt+delay-Date.now(),lastActivity+quiet-Date.now()));
   }
-  async function attempt(){
-    if(finished||root||pending)return;
+  function attempt(){
+    if(finished||root)return;
     if(blocked()||Date.now()-lastActivity<quiet){schedule();return;}
-    pending=true;
-    try{if(navigator.locks?.request)await navigator.locks.request('tgn107-community-invite',show);else show();}
-    catch{if(!finished&&!root)show();}
-    finally{pending=false;if(!root&&!finished)schedule();}
+    show();
   }
   function reconcile(){if(finished)return;if(root){if(blocked())dismiss('focus-priority',true);}else schedule();}
   const observer=new MutationObserver(records=>{if(records.some(record=>!root?.contains(record.target)))reconcile();});
